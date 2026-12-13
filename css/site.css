@@ -256,6 +256,8 @@ kbd {
   width: var(--w);
   /* The letters sit 0.28 widths below the image's top edge; keep them about a third of the way down the stage. */
   margin-top: max(0px, 34svh - 38px - var(--w) * 0.28);
+  /* Full-bleed on phones: without this the 100vw image starts at the left padding and sits off-centre. */
+  margin-inline: calc(var(--pad) * -1);
   animation: logo-in 1.5s var(--ease) both;
 }
 .mast--home .mast__logo img { height: auto; animation: logo-float 9s ease-in-out infinite alternate; }
@@ -339,7 +341,7 @@ kbd {
   justify-content: center;
   height: var(--nav-h);
   padding: 0 var(--pad);
-  border-block: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: rgba(5, 5, 7, 0.84);
   backdrop-filter: blur(14px);
 }
