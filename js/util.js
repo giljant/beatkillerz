@@ -1,7 +1,9 @@
 export const $ = (selector, root = document) => root.querySelector(selector);
 
 export async function load(name) {
-  const response = await fetch(`data/${name}.json`);
+  // "no-cache": ask the server every time. The host lets browsers keep files for ten
+  // minutes, and a visitor must not see yesterday's beats and credits because of it.
+  const response = await fetch(`data/${name}.json`, { cache: "no-cache" });
   if (!response.ok) throw new Error(`data/${name}.json: HTTP ${response.status}`);
   return response.json();
 }
