@@ -5,9 +5,10 @@ Usage:  python scripts/sync_credits.py
 Reads scripts/credits.config.json. A song is listed when Genius credits the
 collective or one of its members as producer, arranger, mixing or mastering
 engineer, or names the collective as its label. Writer-only mentions are
-skipped. View counts come from the YouTube video linked on the Genius page
-(or from youtubeOverrides in the config), fetched with yt-dlp. Every performer
-on a credited song gets their Genius profile photo, scaled down with ffmpeg.
+skipped. A song Genius credits to someone else is added through extraCredits
+in the config. View counts come from the YouTube video linked on the Genius
+page (or from youtubeOverrides in the config), fetched with yt-dlp. The artists
+named in the config get their Genius profile photo, scaled down with ffmpeg.
 
 Genius credits are community edited: fix mistakes there, or drop a song with
 excludeSongIds, then rerun.
@@ -135,9 +136,12 @@ def main() -> None:
     people = [config["collective"], *config["members"]]
     names = {person["geniusId"]: person["name"] for person in people}
     excluded = set(config["excludeSongIds"])
+    # Songs the crew worked on that Genius credits to someone else: song id -> {crew member: [roles]}.
+    extra_roles = {int(song_id): roles for song_id, roles in config["extraCredits"].items()}
 
     song_ids = {sid for person in people for sid in artist_song_ids(person["geniusId"])} - excluded
-    print(f"{len(song_ids)} songs mention the crew on Genius", flush=True)
+    print(f"{len(song_ids)} songs mention the crew on Genius, {len(extra_roles)} added by hand", flush=True)
+    song_ids |= set(extra_roles)
     with ThreadPoolExecutor(6) as pool:
         songs = list(pool.map(lambda sid: api(f"songs/{sid}")["song"], sorted(song_ids)))
 
@@ -145,7 +149,7 @@ def main() -> None:
     crew_ids = set(names)
     performers: dict[str, dict] = {}  # display name -> Genius artist, first seen wins
     for song in songs:
-        roles = roles_by_credit(song, names)
+        roles = {**roles_by_credit(song, names), **extra_roles.get(song["id"], {})}
         if not roles:
             continue
         primary_artists = song.get("primary_artists") or [song["primary_artist"]]

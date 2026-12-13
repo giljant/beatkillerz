@@ -8,9 +8,12 @@
   "artists": [
     "Tion Wayne", "Olexesh", "Mixtape Madness", "Unknown T", "Voyage", "Lil Zay Osama", "Klijent", "Cvija",
     "Cunami Flo", "Nito NB", "Tweeko", "Pressplay", "30Zona", "2Bona", "Brzo Trči Ljanmi", "Filly", "Neloe",
-    "Rile", "DJERKOULICA", "Shin"
+    "Rile", "DJERKOULICA", "Shin", "ASKEt"
   ],
   "excludeSongIds": [],
+  "extraCredits": {
+    "8464376": { "jokxh": ["Production"] }
+  },
   "youtubeOverrides": {
     "13548210": "ILa1cPOIaik",
     "13178616": "Fz6ooAkIpGE",

@@ -47,13 +47,15 @@ Prices and license terms are read from BeatStars on every sync, so change them t
 
 Credit it on Genius (producer, mixing, mastering or arranger credit for a crew member, or BEATKILLERZ as producer or label), then run `python scripts/sync_credits.py`. Needs `yt-dlp` and `ffmpeg` on PATH. If the Genius page has no YouTube link, map the Genius song id to a YouTube id in `youtubeOverrides` in `scripts/credits.config.json`. `excludeSongIds` hides a song.
 
+If the song is on Genius but credited to someone else, add it by hand instead: put its Genius song id in `extraCredits` with who did what, e.g. `"8464376": { "jokxh": ["Production"] }` (ASKEt, "Кров": the video title says "Prod. Jokxh", Genius lists the artist as producer). Roles are `Production`, `Arrangement`, `Mix`, `Master`.
+
 An artist's card opens their most viewed record with the crew on YouTube, or its Genius page when there is no upload. The photo is their Genius profile photo; artists Genius has no photo for get a letter tile.
 
 The view counts are the slow part: yt-dlp needs about 20 seconds per video, so a full sync of 60 videos runs around 20 minutes.
 
 ### Which artists are shown
 
-`artists` in `scripts/credits.config.json` is the whole list, biggest first (ordered by Spotify monthly listeners on 13 Dec 2026, nobody under 25K). The credits page shows them in that order and the home carousel takes the first six. To add, drop or reorder someone, edit the list and rerun the sync; names must match the Genius artist name.
+`artists` in `scripts/credits.config.json` is the whole list, biggest first (ordered by Spotify monthly listeners on 13 Dec 2026). The credits page shows them in that order and the home carousel takes the first six. To add, drop or reorder someone, edit the list and rerun the sync; names must match the Genius artist name.
 
 ### New city on the globe
 
