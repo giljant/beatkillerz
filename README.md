@@ -25,7 +25,7 @@ then open http://localhost:4800. Opening `index.html` straight from disk does no
 
 ## Deploy
 
-Upload the folder as-is to any static host (GitHub Pages, Netlify, Cloudflare Pages). `scripts/` and this README are not needed at runtime.
+Live at https://giljant.github.io/beatkillerz/ (GitHub Pages, public repo `giljant/beatkillerz`, branch `main`). To publish a change: commit and `git push`; the site updates in about a minute. `scripts/` and this README are not needed at runtime.
 
 ## Where the content lives
 
