@@ -1,0 +1,374 @@
+import { reducedMotion } from "./util.js";
+
+const RAD = Math.PI / 180;
+/**
+ * Resting view. Wide canvases centre on the mid-Atlantic, so Chicago and the
+ * Balkans share the dome; narrow ones cannot fit both and centre on Europe.
+ */
+const WIDE_YAW = 22 * RAD;
+const NARROW_YAW = -8 * RAD;
+const HOME_PITCH = -12 * RAD;
+/** How far down the canvas the top of the sphere sits. Only the cap above the bottom edge is ever seen. */
+const HORIZON = 0.62;
+const ARC_POINTS = 64;
+const HIT_RADIUS = 26;
+
+const unit = (lon, lat) => {
+  const lambda = lon * RAD;
+  const phi = lat * RAD;
+  return [Math.cos(phi) * Math.sin(lambda), Math.sin(phi), Math.cos(phi) * Math.cos(lambda)];
+};
+
+/** Great-circle path between two unit vectors, lifted off the surface mid-flight. */
+function arc(from, to) {
+  const dot = from[0] * to[0] + from[1] * to[1] + from[2] * to[2];
+  const angle = Math.acos(Math.min(1, Math.max(-1, dot)));
+  const lift = Math.min(0.32, angle * 0.34);
+  const points = new Float32Array(ARC_POINTS * 3);
+  for (let i = 0; i < ARC_POINTS; i++) {
+    const t = i / (ARC_POINTS - 1);
+    const a = Math.sin((1 - t) * angle) / Math.sin(angle);
+    const b = Math.sin(t * angle) / Math.sin(angle);
+    const height = 1 + lift * Math.sin(Math.PI * t);
+    for (let axis = 0; axis < 3; axis++) points[i * 3 + axis] = (a * from[axis] + b * to[axis]) * height;
+  }
+  return points;
+}
+
+function graticule() {
+  const lines = [];
+  for (let lon = -180; lon < 180; lon += 20) {
+    const line = [];
+    for (let lat = -90; lat <= 90; lat += 3) line.push(...unit(lon, lat));
+    lines.push(new Float32Array(line));
+  }
+  for (let lat = -80; lat <= 80; lat += 20) {
+    const line = [];
+    for (let lon = -180; lon <= 180; lon += 3) line.push(...unit(lon, lat));
+    lines.push(new Float32Array(line));
+  }
+  return lines;
+}
+
+/**
+ * The home masthead's globe, drawn live on a 2D canvas as a horizon: a sphere
+ * wider than the canvas whose cap rises into view. Continents are dots, crew
+ * cities and placement cities are pins, and every route runs from the
+ * producer's city to where the record came out.
+ *
+ * pins:   [{ lon, lat, label, kind: "crew" | "placement", labelAt }]
+ * routes: [[fromPin, toPin]]
+ * level:  () => 0..1, loudness of the beat that is playing
+ * onPin:  (pin | null, x, y) => void, in CSS pixels relative to the canvas
+ */
+export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
+  const context = canvas.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const INK = css.getPropertyValue("--ink").trim();
+  const HOT = css.getPropertyValue("--hot").trim();
+  const BG = css.getPropertyValue("--bg").trim();
+  const GLOW = css.getPropertyValue("--glow").trim();
+
+  const dots = new Float32Array((land.length / 2) * 3);
+  for (let i = 0; i < land.length; i += 2) dots.set(unit(land[i] / 10, land[i + 1] / 10), (i / 2) * 3);
+  const lines = graticule();
+  const marks = pins.map((pin, index) => ({ pin, at: unit(pin.lon, pin.lat), phase: index * 0.37, x: 0, y: 0, shown: false }));
+  const flights = routes.map(([from, to], index) => ({
+    points: arc(unit(from.lon, from.lat), unit(to.lon, to.lat)),
+    phase: index * 0.45,
+    sx: new Float32Array(ARC_POINTS),
+    sy: new Float32Array(ARC_POINTS),
+    seen: new Uint8Array(ARC_POINTS),
+  }));
+
+  let ratio = 1;
+  let width = 0;
+  let height = 0;
+  let turn = 0; // yaw added by dragging
+  let pitch = HOME_PITCH;
+  let spin = 0;
+  let energy = 0;
+  let dragging = false;
+  let travelled = 0;
+  let last = { x: 0, y: 0 };
+  let active = null;
+  let visible = true;
+  let frame = 0;
+  const born = performance.now();
+
+  // Per-frame rotation terms and screen mapping, shared by everything that projects.
+  let cosY = 1;
+  let sinY = 0;
+  let cosP = 1;
+  let sinP = 0;
+  let cx = 0;
+  let cy = 0;
+  let radius = 0;
+  const out = [0, 0, 0];
+
+  function project(x, y, z) {
+    const x1 = x * cosY + z * sinY;
+    const z1 = z * cosY - x * sinY;
+    out[0] = cx + radius * x1;
+    out[1] = cy - radius * (y * cosP - z1 * sinP);
+    out[2] = y * sinP + z1 * cosP;
+    return out;
+  }
+
+  function label(mark, x, y) {
+    const text = mark.pin.label.toUpperCase();
+    context.font = `500 ${10 * ratio}px "Martian Mono", monospace`;
+    const textWidth = context.measureText(text).width;
+    // Crew cities sit a few degrees apart, so labels stand off on a leader line.
+    const reach = 24 * ratio;
+    const [left, middle, edgeX, edgeY] = {
+      right: [x + reach, y, x + reach, y],
+      left: [x - reach - textWidth, y, x - reach, y],
+      above: [x - textWidth / 2, y - reach, x, y - reach + 7 * ratio],
+      below: [x - textWidth / 2, y + reach, x, y + reach - 7 * ratio],
+    }[mark.pin.labelAt ?? "right"];
+    const pad = 4 * ratio;
+    context.globalAlpha = 1;
+    context.lineWidth = ratio;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(edgeX, edgeY);
+    context.stroke();
+    context.fillStyle = mark === active ? HOT : BG;
+    context.fillRect(left - pad, middle - 7 * ratio - pad / 2, textWidth + pad * 2, 14 * ratio + pad);
+    context.fillStyle = mark === active ? BG : INK;
+    context.textBaseline = "middle";
+    context.fillText(text, left, middle + ratio);
+  }
+
+  function draw(now) {
+    const still = reducedMotion.matches;
+    const time = now / 1000;
+    const intro = still ? 1 : 1 - (1 - Math.min(1, (now - born) / 1600)) ** 3;
+    if (!dragging) {
+      turn += spin;
+      spin *= 0.94;
+    }
+    energy += (level() - energy) * 0.3;
+    radius = Math.max(width * 0.42, height * 0.7);
+    cx = width / 2;
+    cy = height * HORIZON + radius + (1 - intro) * 60 * ratio;
+    // Chicago and the Balkans sit about 0.6 radii either side of the mid-Atlantic.
+    const home = radius * 0.6 < width * 0.46 ? WIDE_YAW : NARROW_YAW;
+    const yaw = home + turn + (still ? 0 : Math.sin(time * 0.13) * 0.34);
+    cosY = Math.cos(yaw);
+    sinY = Math.sin(yaw);
+    cosP = Math.cos(pitch);
+    sinP = Math.sin(pitch);
+
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, width, height);
+
+    // Atmosphere: a haze hugging the limb that swells with the beat.
+    const haze = context.createRadialGradient(cx, cy, radius * 0.985, cx, cy, radius * 1.12);
+    haze.addColorStop(0, `rgba(${GLOW}, ${0.5 + energy * 0.4})`);
+    haze.addColorStop(1, `rgba(${GLOW}, 0)`);
+    context.globalAlpha = intro;
+    context.fillStyle = haze;
+    context.beginPath();
+    context.arc(cx, cy, radius * 1.12, 0, Math.PI * 2);
+    context.fill();
+
+    // Sphere body, lit from the top so it reads as a ball and not a disc.
+    const shade = context.createRadialGradient(cx, cy - radius * 0.86, radius * 0.04, cx, cy - radius * 0.5, radius * 0.9);
+    shade.addColorStop(0, "#17123a");
+    shade.addColorStop(1, BG);
+    context.globalAlpha = 1;
+    context.fillStyle = shade;
+    context.beginPath();
+    context.arc(cx, cy, radius, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = INK;
+    context.lineWidth = ratio;
+    context.globalAlpha = 0.2 * intro;
+    context.beginPath();
+    for (const line of lines) {
+      let pen = false;
+      for (let i = 0; i < line.length; i += 3) {
+        const [x, y, z] = project(line[i], line[i + 1], line[i + 2]);
+        if (z <= 0) pen = false;
+        else if (pen) context.lineTo(x, y);
+        else {
+          context.moveTo(x, y);
+          pen = true;
+        }
+      }
+    }
+    context.stroke();
+
+    context.fillStyle = INK;
+    const dotSize = Math.max(1.5 * ratio, radius * 0.005) * (1 + energy * 1.1);
+    for (let i = 0; i < dots.length; i += 3) {
+      const [x, y, z] = project(dots[i], dots[i + 1], dots[i + 2]);
+      if (z <= 0.02) continue;
+      const size = dotSize * (0.5 + 0.8 * z);
+      context.globalAlpha = (0.22 + 0.7 * z) * intro;
+      context.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+
+    context.globalAlpha = intro;
+    context.lineWidth = 2 * ratio;
+    context.beginPath();
+    context.arc(cx, cy, radius, 0, Math.PI * 2);
+    context.stroke();
+
+    context.strokeStyle = HOT;
+    context.lineCap = "round";
+    for (const flight of flights) {
+      context.globalAlpha = 0.45 * intro;
+      context.lineWidth = ratio;
+      context.beginPath();
+      let pen = false;
+      for (let i = 0; i < ARC_POINTS; i++) {
+        const [x, y, z] = project(flight.points[i * 3], flight.points[i * 3 + 1], flight.points[i * 3 + 2]);
+        // A lifted point past the limb is still in view while it clears the disc.
+        const seen = z > 0 || (x - cx) ** 2 + (y - cy) ** 2 > radius ** 2;
+        flight.sx[i] = x;
+        flight.sy[i] = y;
+        flight.seen[i] = seen ? 1 : 0;
+        if (!seen) pen = false;
+        else if (pen) context.lineTo(x, y);
+        else {
+          context.moveTo(x, y);
+          pen = true;
+        }
+      }
+      context.stroke();
+      if (still) continue;
+      // A bright head runs from the producer's city to the release city.
+      const head = (time * 0.3 + flight.phase) % 1.4;
+      context.lineWidth = 2.5 * ratio;
+      for (let i = 1; i < ARC_POINTS; i++) {
+        const behind = head - i / (ARC_POINTS - 1);
+        if (behind < 0 || behind > 0.28 || !flight.seen[i] || !flight.seen[i - 1]) continue;
+        context.globalAlpha = 1 - behind / 0.28;
+        context.beginPath();
+        context.moveTo(flight.sx[i - 1], flight.sy[i - 1]);
+        context.lineTo(flight.sx[i], flight.sy[i]);
+        context.stroke();
+      }
+    }
+
+    for (const mark of marks) {
+      const [x, y, z] = project(mark.at[0], mark.at[1], mark.at[2]);
+      mark.x = x / ratio;
+      mark.y = y / ratio;
+      mark.shown = z > 0.1;
+      if (!mark.shown) continue;
+      const crew = mark.pin.kind === "crew";
+      context.strokeStyle = context.fillStyle = crew ? HOT : INK;
+      if (!still) {
+        const ripple = (time * 0.7 + mark.phase) % 1;
+        context.globalAlpha = (1 - ripple) * 0.9;
+        context.lineWidth = 1.5 * ratio;
+        context.beginPath();
+        context.arc(x, y, (5 + ripple * 15 + energy * 10) * ratio, 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.globalAlpha = 1;
+      const size = (crew ? 4.5 : 3.5) * ratio;
+      context.beginPath();
+      if (crew) {
+        context.moveTo(x, y - size);
+        context.lineTo(x + size, y);
+        context.lineTo(x, y + size);
+        context.lineTo(x - size, y);
+      } else {
+        context.arc(x, y, size, 0, Math.PI * 2);
+      }
+      context.fill();
+      label(mark, x, y);
+    }
+
+    if (active) {
+      if (active.shown) onPin(active.pin, active.x, active.y);
+      else setActive(null);
+    }
+  }
+
+  function loop(now) {
+    draw(now);
+    frame = visible && !reducedMotion.matches ? requestAnimationFrame(loop) : 0;
+  }
+  const kick = () => {
+    if (!frame) frame = requestAnimationFrame(loop);
+  };
+
+  function setActive(mark) {
+    if (mark === active) return;
+    active = mark;
+    canvas.style.cursor = mark ? "pointer" : "";
+    if (!mark) onPin(null, 0, 0);
+    kick();
+  }
+
+  function nearest(event) {
+    const box = canvas.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    let best = null;
+    let bestDistance = HIT_RADIUS;
+    for (const mark of marks) {
+      const distance = Math.hypot(mark.x - x, mark.y - y);
+      if (mark.shown && distance < bestDistance) {
+        best = mark;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", (event) => {
+    dragging = true;
+    travelled = 0;
+    spin = 0;
+    last = { x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.classList.add("is-dragging");
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!dragging) {
+      if (event.pointerType === "mouse") setActive(nearest(event));
+      return;
+    }
+    const dx = event.clientX - last.x;
+    const dy = event.clientY - last.y;
+    last = { x: event.clientX, y: event.clientY };
+    travelled += Math.abs(dx) + Math.abs(dy);
+    turn += dx * 0.0052;
+    spin = dx * 0.0026;
+    pitch = Math.min(1.1, Math.max(-0.35, pitch + dy * 0.004));
+    kick();
+  });
+  const release = (event) => {
+    if (!dragging) return;
+    dragging = false;
+    canvas.classList.remove("is-dragging");
+    // A press that barely moved is a tap: select the pin under it, or clear.
+    if (event.type === "pointerup" && travelled < 6) setActive(nearest(event));
+    kick();
+  };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("pointerleave", (event) => {
+    if (!dragging && event.pointerType === "mouse") setActive(null);
+  });
+
+  new ResizeObserver(() => {
+    ratio = Math.min(2, devicePixelRatio);
+    width = canvas.width = Math.round(canvas.clientWidth * ratio);
+    height = canvas.height = Math.round(canvas.clientHeight * ratio);
+    kick();
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) kick();
+  }).observe(canvas);
+  document.fonts.ready.then(kick);
+}

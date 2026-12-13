@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BEATKILLERZ — beats from Niš, Sarajevo and Zagreb</title>
+  <meta name="description" content="BEATKILLERZ is a producer collective from Niš, Sarajevo and Zagreb. Credits include Tion Wayne, 30Zona, Lil Zay Osama and Brzo Trči Ljanmi. Listen, pick a license and buy beats.">
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="BEATKILLERZ — beats shipped worldwide">
+  <meta property="og:description" content="Producer collective from Niš, Sarajevo and Zagreb. Listen, pick a license, buy.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preload" href="assets/img/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="assets/fonts/anybody-wdth-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="mast mast--home">
+    <div class="mast__globe">
+      <canvas id="globe" role="img" aria-label="Globe on the horizon with the crew's home cities and the cities their records were released from"></canvas>
+      <div class="pin-card" id="pin-card" hidden></div>
+    </div>
+    <h1 class="mast__logo"><img src="assets/img/logo.webp" alt="BEATKILLERZ" width="1320" height="950"></h1>
+    <p class="mast__foot mono" aria-hidden="true">
+      <span>Beats shipped worldwide</span>
+      <span>Drag the globe · tap a pin</span>
+    </p>
+  </header>
+
+  <nav class="nav" aria-label="Pages">
+    <div class="nav__links">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="beats.html">Beats</a>
+      <a href="credits.html">Credits</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="section section--first" id="artists">
+      <header class="section__head section__head--row">
+        <p class="section__index mono">01 — Credits</p>
+        <h2 class="section__title">Worked with</h2>
+        <p class="section__note" id="artists-note"></p>
+        <div class="carousel-nav">
+          <button class="icon-btn" id="faces-prev" type="button" aria-label="Previous artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5 17 6.6 11.6 12l5.4 5.4-1.6 1.6-7-7z"/></svg></button>
+          <button class="icon-btn" id="faces-next" type="button" aria-label="Next artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5 7 6.6l5.4 5.4L7 17.4 8.6 19l7-7z"/></svg></button>
+        </div>
+      </header>
+      <div class="faces faces--row" id="faces"></div>
+      <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
+      <div class="section__more">
+        <a class="btn btn--solid btn--more" href="credits.html">More artists</a>
+        <p class="mono" id="artists-more-note"></p>
+      </div>
+    </section>
+
+    <section class="section" id="beats">
+      <header class="section__head">
+        <p class="section__index mono">02 — Beats</p>
+        <h2 class="section__title">Most played</h2>
+        <p class="section__note">Hit a row to play it right here. The price opens that beat's license tiers.</p>
+      </header>
+      <ol class="beats" id="beat-list"></ol>
+      <div class="section__more">
+        <a class="btn btn--solid btn--more" href="beats.html">More beats</a>
+        <p class="mono" id="beats-more-note"></p>
+      </div>
+    </section>
+
+    <section class="section section--last" id="contact">
+      <header class="section__head">
+        <p class="section__index mono">03 — Contact</p>
+        <h2 class="section__title">Need it built for you?</h2>
+        <p class="section__note">Custom beats, exclusives, mixing and mastering.</p>
+      </header>
+      <div class="reach" id="reach"></div>
+      <div class="section__more">
+        <a class="btn btn--solid btn--more" href="contact.html">More contact</a>
+        <p class="mono">Send a brief · every channel</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img class="foot__logo" src="assets/img/logo.webp" alt="BEATKILLERZ" width="1320" height="950" loading="lazy">
+    <p class="foot__tag">It's Beatkillerz.</p>
+    <p class="mono foot__meta" id="foot-meta"></p>
+  </footer>
+
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

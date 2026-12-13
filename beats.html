@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beats — BEATKILLERZ</title>
+  <meta name="description" content="The BEATKILLERZ beat store: play full previews, filter by tempo, producer and genre, see every license tier and check out on BeatStars.">
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="Beats — BEATKILLERZ">
+  <meta property="og:description" content="Play full previews, pick a license, check out on BeatStars.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preload" href="assets/fonts/anybody-wdth-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="mast mast--page">
+    <a class="mast__logo" href="index.html" aria-label="BEATKILLERZ, home"><img src="assets/img/logo.webp" alt="" width="1320" height="950"></a>
+  </header>
+
+  <nav class="nav" aria-label="Pages">
+    <div class="nav__links">
+      <a href="index.html">Home</a>
+      <a href="beats.html" aria-current="page">Beats</a>
+      <a href="credits.html">Credits</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="section section--first" id="beats">
+      <header class="section__head">
+        <p class="section__index mono">Beat store</p>
+        <h1 class="section__title">Pick a beat</h1>
+        <p class="section__note" id="beats-note"></p>
+      </header>
+
+      <div class="tools">
+        <label class="search">
+          <span class="visually-hidden">Search beats</span>
+          <input id="search" type="search" placeholder="Search a name, artist or style — “drake”, “drill”, “jerk”" autocomplete="off" spellcheck="false">
+        </label>
+
+        <div class="tools__row">
+          <div class="chips" id="producer-chips" role="group" aria-label="Producer"></div>
+          <div class="chips" id="genre-chips" role="group" aria-label="Genre"></div>
+          <label class="sort mono">
+            <span>Sort</span>
+            <select id="sort">
+              <option value="new">Newest</option>
+              <option value="plays">Most played</option>
+              <option value="bpm">Tempo, slow to fast</option>
+              <option value="price">Price, low to high</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tempo" id="tempo">
+          <button class="tempo__pad" id="tap" type="button" aria-describedby="tempo-help">
+            <span class="tempo__pad-label mono">Tap tempo</span>
+            <span class="tempo__pad-value" id="tap-value">—</span>
+          </button>
+          <div class="tempo__body">
+            <p class="tempo__help" id="tempo-help">Got a flow in your head? Tap the pad in time (or hit <kbd>T</kbd>) and the list narrows to beats at that tempo, half-time and double-time included.</p>
+            <div class="tempo__fine" id="tempo-fine" hidden>
+              <label class="mono" for="bpm">Fine-tune</label>
+              <input id="bpm" type="range" min="60" max="200" step="1" value="140">
+              <button class="link mono" id="tempo-clear" type="button">Clear tempo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-status">
+        <p class="mono" id="list-status" role="status" aria-live="polite"></p>
+        <p class="mono keys" aria-label="Keyboard shortcuts"><kbd>Space</kbd> play <kbd>N</kbd> next <kbd>P</kbd> previous <kbd>←</kbd><kbd>→</kbd> seek <kbd>L</kbd> licenses <kbd>/</kbd> search</p>
+      </div>
+      <ol class="beats" id="beat-list"></ol>
+      <div class="empty" id="beats-empty" hidden>
+        <p>Nothing matches that. Loosen the filters, or tell us what you need and we build it.</p>
+        <button class="btn" id="reset-filters" type="button">Reset filters</button>
+        <a class="btn" href="contact.html">Request a custom beat</a>
+      </div>
+    </section>
+
+    <section class="section section--last" id="licenses">
+      <header class="section__head">
+        <p class="section__index mono">Licenses</p>
+        <h2 class="section__title">How buying works</h2>
+      </header>
+      <ol class="steps">
+        <li class="step">
+          <span class="step__n mono">A</span>
+          <h3>Listen here</h3>
+          <p>Previews are full length. Play them as long as you need and write to them.</p>
+        </li>
+        <li class="step">
+          <span class="step__n mono">B</span>
+          <h3>Pick a license</h3>
+          <p>Each beat lists its own tiers and limits. Hit the price to see exactly what you get before you pay.</p>
+        </li>
+        <li class="step">
+          <span class="step__n mono">C</span>
+          <h3>Check out on BeatStars</h3>
+          <p>Payment and delivery run on BeatStars: the files and the license agreement arrive right after checkout.</p>
+        </li>
+      </ol>
+      <div class="tiers" id="tier-summary"></div>
+      <p class="deals" id="deals"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img class="foot__logo" src="assets/img/logo.webp" alt="BEATKILLERZ" width="1320" height="950" loading="lazy">
+    <p class="foot__tag">It's Beatkillerz.</p>
+    <p class="mono foot__meta" id="foot-meta"></p>
+  </footer>
+
+  <script type="module" src="js/pages/beats.js"></script>
+</body>
+</html>

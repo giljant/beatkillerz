@@ -1,0 +1,20 @@
+{
+  "collective": { "name": "BEATKILLERZ", "geniusId": 3433844 },
+  "members": [
+    { "name": "Đorđe Radivojević", "geniusId": 2406639 },
+    { "name": "Herkvll", "geniusId": 3000357 },
+    { "name": "jokxh", "geniusId": 2529529 }
+  ],
+  "artists": [
+    "Tion Wayne", "Olexesh", "Mixtape Madness", "Unknown T", "Voyage", "Lil Zay Osama", "Klijent", "Cvija",
+    "Cunami Flo", "Nito NB", "Tweeko", "Pressplay", "30Zona", "2Bona", "Brzo Trči Ljanmi", "Filly", "Neloe",
+    "Rile", "DJERKOULICA", "Shin"
+  ],
+  "excludeSongIds": [],
+  "youtubeOverrides": {
+    "13548210": "ILa1cPOIaik",
+    "13178616": "Fz6ooAkIpGE",
+    "13925857": "QJ_Fv8WlWAU",
+    "13925869": "ziER0VvHWRs"
+  }
+}

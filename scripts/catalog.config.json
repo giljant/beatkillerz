@@ -1,0 +1,20 @@
+{
+  "audioBitrate": "112k",
+  "waveformBars": 180,
+  "profiles": [
+    {
+      "username": "jokxh",
+      "producer": "jokxh",
+      "newest": 14,
+      "topPlayed": 8,
+      "exclude": []
+    },
+    {
+      "username": "beatkillerz",
+      "producer": "BEATKILLERZ",
+      "newest": 10,
+      "topPlayed": 10,
+      "exclude": []
+    }
+  ]
+}

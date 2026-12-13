@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — BEATKILLERZ</title>
+  <meta name="description" content="Reach BEATKILLERZ for custom beats, exclusive rights, mixing and mastering: email, Instagram, YouTube and BeatStars.">
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="Contact — BEATKILLERZ">
+  <meta property="og:description" content="Custom beats, exclusive rights, mixing and mastering.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preload" href="assets/fonts/anybody-wdth-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="mast mast--page">
+    <a class="mast__logo" href="index.html" aria-label="BEATKILLERZ, home"><img src="assets/img/logo.webp" alt="" width="1320" height="950"></a>
+  </header>
+
+  <nav class="nav" aria-label="Pages">
+    <div class="nav__links">
+      <a href="index.html">Home</a>
+      <a href="beats.html">Beats</a>
+      <a href="credits.html">Credits</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="section section--first section--last" id="contact">
+      <header class="section__head">
+        <p class="section__index mono">Contact</p>
+        <h1 class="section__title">Need it built for you?</h1>
+        <p class="section__note">Custom beats, exclusives, mixing and mastering. Pick any line below, or fill in the brief and it opens as an email to us, ready to send.</p>
+      </header>
+      <div class="reach" id="reach"></div>
+
+      <h2 class="subhead">Send a brief</h2>
+      <form class="brief" id="brief" novalidate>
+        <fieldset class="brief__services">
+          <legend class="mono">What do you need</legend>
+          <div class="chips" id="service-chips"></div>
+        </fieldset>
+        <label class="field">
+          <span class="mono">Artist name</span>
+          <input name="artist" type="text" autocomplete="nickname" required>
+        </label>
+        <label class="field">
+          <span class="mono">Sounds like <em>(artists, links, one of our beats)</em></span>
+          <input name="reference" type="text">
+        </label>
+        <label class="field field--wide">
+          <span class="mono">The brief</span>
+          <textarea name="message" rows="4" placeholder="Tempo, mood, deadline, where it is going to be released." required></textarea>
+        </label>
+        <div class="brief__send">
+          <button class="btn btn--solid" type="submit">Open email with this brief</button>
+          <p class="brief__alt mono" id="brief-alt"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img class="foot__logo" src="assets/img/logo.webp" alt="BEATKILLERZ" width="1320" height="950" loading="lazy">
+    <p class="foot__tag">It's Beatkillerz.</p>
+    <p class="mono foot__meta" id="foot-meta"></p>
+  </footer>
+
+  <script type="module" src="js/pages/contact.js"></script>
+</body>
+</html>

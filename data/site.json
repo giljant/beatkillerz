@@ -1,0 +1,35 @@
+{
+  "contact": {
+    "email": "jokxhbeats@gmail.com",
+    "instagram": "itsbeatkillerz",
+    "youtube": "https://www.youtube.com/channel/UCcVJxsgbqSzFsvWVQUqIDDg"
+  },
+  "services": ["Custom beat", "Exclusive rights", "Mix & master", "Something else"],
+  "deals": {
+    "jokxh": "Buy 2, get 1 free on all leases",
+    "BEATKILLERZ": "Buy 2 get 1 free · Buy 3 get 2 free · Buy 5 get 3 free"
+  },
+  "crew": [
+    { "name": "Đorđe Radivojević", "city": "Niš", "lat": 43.32, "lon": 21.9, "labelAt": "right" },
+    { "name": "Herkvll", "city": "Sarajevo", "lat": 43.86, "lon": 18.41, "labelAt": "below" },
+    { "name": "jokxh", "city": "Zagreb", "lat": 45.81, "lon": 15.98, "labelAt": "left" }
+  ],
+  "placements": [
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "lat": 51.51,
+      "lon": -0.13,
+      "labelAt": "above",
+      "artists": ["Tion Wayne", "Nito NB", "Mixtape Madness"]
+    },
+    {
+      "city": "Chicago",
+      "country": "United States",
+      "lat": 41.88,
+      "lon": -87.63,
+      "labelAt": "above",
+      "artists": ["Lil Zay Osama"]
+    }
+  ]
+}
