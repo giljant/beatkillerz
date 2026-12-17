@@ -1,4 +1,5 @@
 import { $, clock, esc, money, toast } from "./util.js";
+import { briefLink } from "./services.js";
 
 const SHEET_HTML = `
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
@@ -9,9 +10,8 @@ const SHEET_HTML = `
 /** Shareable address of one beat in the store. */
 const beatLink = (beat) => new URL(`beats.html#beat=${beat.id}`, location.href).href;
 
-/** The contact page, with the form pre-filled for exclusive rights to this beat. */
-const exclusiveLink = (beat) =>
-  `contact.html?${new URLSearchParams({ service: "Exclusive rights", reference: `${beat.name} (${beat.producer}) ${beat.url}` })}`;
+/** The contact page, with the brief started for exclusive rights to this beat. */
+const exclusiveLink = (beat) => briefLink("Exclusive rights", `${beat.name} (${beat.producer}), ${beat.url}`);
 
 const tierHtml = (tier, beat) => `
   <li class="tier">

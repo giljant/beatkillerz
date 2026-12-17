@@ -1,11 +1,11 @@
 import { $, load, reveal } from "../util.js";
 import { initFooter } from "../footer.js";
-import { contactTiles, initBrief } from "../contact.js";
+import { contactInfoHtml, initBrief } from "../contact.js";
 
-const [catalog, site] = await Promise.all(["beats", "site"].map(load));
+const site = await load("site");
 
-initFooter(site, catalog.stores);
-$("#reach").innerHTML = contactTiles(site, catalog.stores, { full: true });
+initFooter(site);
+$("#contact-info").innerHTML = contactInfoHtml(site);
 initBrief(site);
 
-reveal(document.querySelectorAll(".section__head, .reach, .subhead, .brief"));
+reveal(document.querySelectorAll(".section__head, .contact"));

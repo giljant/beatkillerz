@@ -2,10 +2,10 @@ import { $, compact, load, reveal } from "../util.js";
 import { initFooter } from "../footer.js";
 import { faceHtml, initRecords, totalViews, workedWith } from "../credits.js";
 
-const [catalog, creditData, site] = await Promise.all(["beats", "credits", "site"].map(load));
+const [creditData, site] = await Promise.all(["credits", "site"].map(load));
 const { credits } = creditData;
 
-initFooter(site, catalog.stores);
+initFooter(site);
 
 const everyone = workedWith(creditData);
 const faces = $("#faces");

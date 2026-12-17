@@ -16,7 +16,7 @@ const SORTS = {
 
 /** The store's search, filters and tap tempo. Feeds whatever matches to the beat list. */
 export function initCatalog(beats, rows) {
-  const filters = { query: "", producer: null, genre: null, bpm: null, sort: "new" };
+  const filters = { query: "", genre: null, bpm: null, sort: "new" };
 
   const haystacks = new Map(
     beats.map((beat) => [
@@ -30,7 +30,6 @@ export function initCatalog(beats, rows) {
     return beats
       .filter(
         (beat) =>
-          (!filters.producer || beat.producer === filters.producer) &&
           (!filters.genre || beat.genres.includes(filters.genre)) &&
           (!filters.bpm || fitsTempo(beat.bpm, filters.bpm)) &&
           words.every((word) => haystacks.get(beat).includes(word)),
@@ -70,14 +69,6 @@ export function initCatalog(beats, rows) {
     return [...counts].sort((a, b) => b[1] - a[1]);
   };
 
-  chipGroup(
-    $("#producer-chips"),
-    [
-      { value: null, label: "All producers" },
-      ...tally(beats.map((beat) => beat.producer)).map(([value, count]) => ({ value, label: value, count })),
-    ],
-    "producer",
-  );
   chipGroup(
     $("#genre-chips"),
     [
@@ -156,11 +147,9 @@ export function initCatalog(beats, rows) {
   });
 
   function reset() {
-    Object.assign(filters, { query: "", producer: null, genre: null });
+    Object.assign(filters, { query: "", genre: null });
     search.value = "";
-    for (const group of [$("#producer-chips"), $("#genre-chips")]) {
-      [...group.children].forEach((chip, index) => chip.setAttribute("aria-pressed", String(index === 0)));
-    }
+    [...$("#genre-chips").children].forEach((chip, index) => chip.setAttribute("aria-pressed", String(index === 0)));
     taps = [];
     setTempo(null);
   }

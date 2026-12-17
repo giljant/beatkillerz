@@ -6,15 +6,20 @@ const GO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14
 export const byline = (credit) =>
   credit.artists.join(", ") + (credit.featured.length ? ` ft. ${credit.featured.join(", ")}` : "");
 
-const rolesHtml = (credit) =>
-  Object.entries(credit.roles)
-    .map(([person, roles]) => `<b>${esc(person)}</b> ${esc(roles.join(" · "))}`)
-    .join(" / ");
+const ROLE_ORDER = ["Production", "Arrangement", "Mix", "Master"];
+
+/** What the crew did on a record, as one collective: "Production · Mix · Master". */
+const roleList = (credit) => {
+  const done = new Set(Object.values(credit.roles).flat());
+  return ROLE_ORDER.filter((role) => done.has(role)).join(" · ");
+};
 
 const youtubeUrl = (credit) => `https://www.youtube.com/watch?v=${credit.youtube}`;
+export const spotifyUrl = (credit) => `https://open.spotify.com/track/${credit.spotify}`;
 
-/** Where a record can be heard: its YouTube upload, or the Genius page when there is none. */
-const listenUrl = (credit) => (credit.youtube ? youtubeUrl(credit) : credit.genius);
+/** Where a record can be heard: YouTube, then Spotify; the Genius page only for songs on neither. */
+const listenUrl = (credit) =>
+  credit.youtube ? youtubeUrl(credit) : credit.spotify ? spotifyUrl(credit) : credit.genius;
 
 export const totalViews = (credits) => credits.reduce((sum, credit) => sum + (credit.views ?? 0), 0);
 
@@ -32,7 +37,7 @@ export function workedWith({ artists, credits }) {
   });
 }
 
-/** One artist card. `rank` adds the corner number used in the home carousel. */
+/** One artist card. `rank` adds the corner number used on the home page. */
 export const faceHtml = (artist, rank) => `
   <a class="face" href="${esc(listenUrl(artist.record))}" target="_blank" rel="noopener" aria-label="${esc(artist.name)}: play ${esc(artist.record.title)}">
     ${artist.image ? `<img class="face__photo" src="${esc(artist.image)}" alt="" loading="lazy">` : `<span class="face__letter">${esc(artist.name[0])}</span>`}
@@ -40,7 +45,6 @@ export const faceHtml = (artist, rank) => `
     <span class="face__go">${GO_ICON}</span>
     <span class="face__body">
       <span class="face__name">${esc(artist.name)}</span>
-      <span class="face__song mono"><b>${esc(artist.record.title)}</b>${artist.record.views ? ` · ${compact(artist.record.views)} views` : ""}</span>
     </span>
   </a>`;
 
@@ -51,7 +55,7 @@ const recordHtml = (credit) => `
       <p class="record__views">${compact(credit.views)}<small>YouTube views</small></p>
       <p class="record__title">${esc(credit.title)}</p>
       <p class="record__by">${esc(byline(credit))}</p>
-      <p class="record__role mono">${Object.keys(credit.roles).map(esc).join(" + ")}</p>
+      <p class="record__role mono">${esc(roleList(credit))}</p>
     </div>
   </a>`;
 
@@ -59,16 +63,16 @@ const creditHtml = (credit) => `
   <li class="credit" data-cover="${esc(credit.cover ?? "")}">
     <p class="credit__year mono">${credit.date ? credit.date.slice(0, 4) : "—"}</p>
     <p class="credit__title">${esc(credit.title)} <span>${esc(byline(credit))}</span></p>
-    <p class="credit__roles mono">${rolesHtml(credit)}</p>
+    <p class="credit__roles mono">${esc(roleList(credit))}</p>
     <p class="credit__views mono">${credit.views == null ? "" : compact(credit.views)}</p>
     <p class="credit__links">
+      ${credit.spotify ? `<a href="${spotifyUrl(credit)}" target="_blank" rel="noopener">Spotify</a>` : ""}
       ${credit.youtube ? `<a href="${youtubeUrl(credit)}" target="_blank" rel="noopener">YouTube</a>` : ""}
-      <a href="${esc(credit.genius)}" target="_blank" rel="noopener">Genius</a>
     </p>
   </li>`;
 
-/** The credits page's record section: the biggest placements plus the full, filterable list. */
-export function initRecords({ credits, people }) {
+/** The credits page's record section: the biggest placements plus the full list. */
+export function initRecords({ credits }) {
   // Newest first; the few songs Genius has no date for go last.
   const ordered = [...credits].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 
@@ -83,29 +87,13 @@ export function initRecords({ credits, people }) {
 
   const list = $("#credit-list");
   const more = $("#credits-more");
-  let person = null;
   let expanded = false;
 
   function render() {
-    const matching = ordered.filter((credit) => !person || credit.roles[person]);
-    list.innerHTML = (expanded ? matching : matching.slice(0, FIRST_PAGE)).map(creditHtml).join("");
-    more.hidden = expanded || matching.length <= FIRST_PAGE;
+    list.innerHTML = (expanded ? ordered : ordered.slice(0, FIRST_PAGE)).map(creditHtml).join("");
+    more.hidden = expanded || ordered.length <= FIRST_PAGE;
   }
 
-  const chips = $("#credit-chips");
-  chips.innerHTML = [null, ...people]
-    .map(
-      (name) =>
-        `<button class="chip" type="button" data-value="${esc(name ?? "")}" aria-pressed="${name === null}">${esc(name ?? "Everyone")}</button>`,
-    )
-    .join("");
-  chips.addEventListener("click", (event) => {
-    const chip = event.target.closest(".chip");
-    if (!chip) return;
-    person = chip.dataset.value || null;
-    for (const other of chips.children) other.setAttribute("aria-pressed", String(other === chip));
-    render();
-  });
   more.addEventListener("click", () => {
     expanded = true;
     render();

@@ -2,7 +2,7 @@ import { $, esc } from "./util.js";
 
 const tileHtml = ({ label, value, note, url }) => {
   const tag = url ? "a" : "div";
-  const link = url ? ` href="${esc(url)}"${url.startsWith("mailto:") ? "" : ' target="_blank" rel="noopener"'}` : "";
+  const link = url ? ` href="${esc(url)}"${url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}` : "";
   return `
     <${tag} class="reach__item"${link}>
       <span class="reach__label mono">${esc(label)}</span>
@@ -11,75 +11,58 @@ const tileHtml = ({ label, value, note, url }) => {
     </${tag}>`;
 };
 
-/**
- * Ways to reach the crew as a row of tiles. The home page shows the two
- * direct lines and what can be asked for; `full` adds every other channel.
- */
-export function contactTiles(site, stores, { full = false } = {}) {
-  const { email, instagram, youtube } = site.contact;
-  const tiles = [
+/** Ways to reach the crew as a row of tiles (home page): the two direct lines and what can be asked for. */
+export function contactTiles(site) {
+  const { email, instagram } = site.contact;
+  return [
     { label: "Email", value: email, note: "Briefs, exclusives, anything with a deadline.", url: `mailto:${email}` },
     { label: "Instagram", value: `@${instagram}`, note: "Send a DM.", url: `https://ig.me/m/${instagram}` },
-    { label: "Ask us for", value: site.services.join(" · ") },
-  ];
-  if (full) {
-    tiles.push(
-      { label: "YouTube", value: "BEATKILLERZ channel", url: youtube },
-      ...stores.map((store) => ({
-        label: "BeatStars",
-        value: store.producer,
-        note: `${store.tracks} beats. ${site.deals[store.producer] ?? ""}`.trim(),
-        url: store.url,
-      })),
-    );
-  }
-  return tiles.map(tileHtml).join("");
+    { label: "Ask us for", value: site.services.map((service) => service.name).join(" · "), url: "services.html" },
+  ]
+    .map(tileHtml)
+    .join("");
 }
 
-/** The brief form: it writes the email, the visitor's mail app sends it. */
+/** The contact page's left panel: every direct channel. */
+export function contactInfoHtml(site) {
+  const { email, instagram, youtube } = site.contact;
+  return `
+    <dl class="contact__list">
+      <div><dt>Email</dt><dd><a href="mailto:${esc(email)}">${esc(email)}</a></dd></div>
+      <div><dt>Instagram</dt><dd><a href="https://ig.me/m/${esc(instagram)}" target="_blank" rel="noopener">@${esc(instagram)}</a></dd></div>
+      <div><dt>YouTube</dt><dd><a href="${esc(youtube)}" target="_blank" rel="noopener">BEATKILLERZ channel</a></dd></div>
+    </dl>
+    <p class="contact__note">We reply as soon as we can.</p>`;
+}
+
+/** The brief: name, email, one service, a message. It becomes an email the visitor's mail app sends. */
 export function initBrief(site) {
-  const { email, instagram } = site.contact;
   const brief = $("#brief");
-  const serviceChips = $("#service-chips");
-  const fields = brief.elements;
+  const { name, email, service, message } = brief.elements;
 
-  // The license sheet links here with the service and the beat already chosen.
+  // Service cards, price cards and the license sheet link here with a service picked.
   const asked = new URLSearchParams(location.search);
-  let service = site.services.includes(asked.get("service")) ? asked.get("service") : site.services[0];
-  fields.reference.value = asked.get("reference") ?? "";
-
-  serviceChips.innerHTML = site.services
-    .map((name) => `<button class="chip" type="button" aria-pressed="${name === service}">${esc(name)}</button>`)
-    .join("");
-  serviceChips.addEventListener("click", (event) => {
-    const chip = event.target.closest(".chip");
-    if (!chip) return;
-    service = chip.textContent;
-    for (const other of serviceChips.children) other.setAttribute("aria-pressed", String(other === chip));
-  });
-  $("#brief-alt").innerHTML =
-    `or write straight to <a href="mailto:${esc(email)}">${esc(email)}</a> · DM <a href="https://ig.me/m/${esc(instagram)}" target="_blank" rel="noopener">@${esc(instagram)}</a>`;
+  service.innerHTML = site.brief.map((option) => `<option>${esc(option)}</option>`).join("");
+  if (site.brief.includes(asked.get("service"))) service.value = asked.get("service");
+  message.value = asked.get("message") ?? "";
+  if (asked.has("service")) name.focus();
+  brief.addEventListener("input", (event) => event.target.classList.remove("is-missing"));
 
   brief.addEventListener("submit", (event) => {
     event.preventDefault();
-    const required = [fields.artist, fields.message];
-    const missing = required.filter((field) => !field.value.trim());
-    for (const field of required) field.classList.toggle("is-missing", missing.includes(field));
+    const missing = [name, email].filter((field) => !field.value.trim() || !field.checkValidity());
+    for (const field of [name, email]) field.classList.toggle("is-missing", missing.includes(field));
     if (missing.length) {
       missing[0].focus();
       return;
     }
-    const reference = fields.reference.value.trim();
     const body = [
-      `Artist: ${fields.artist.value.trim()}`,
-      `Need: ${service}`,
-      ...(reference ? [`Sounds like: ${reference}`] : []),
-      "",
-      fields.message.value.trim(),
+      `Name: ${name.value.trim()}`,
+      `Email: ${email.value.trim()}`,
+      `Need: ${service.value}`,
+      ...(message.value.trim() ? ["", message.value.trim()] : []),
     ];
-    const subject = `${service} — ${fields.artist.value.trim()}`;
-    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join("\n"))}`;
+    const subject = `${service.value} — ${name.value.trim()}`;
+    location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join("\n"))}`;
   });
-
-  if (asked.has("reference")) fields.artist.focus();
 }

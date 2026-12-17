@@ -7,8 +7,10 @@ collective or one of its members as producer, arranger, mixing or mastering
 engineer, or names the collective as its label. Writer-only mentions are
 skipped. A song Genius credits to someone else is added through extraCredits
 in the config. View counts come from the YouTube video linked on the Genius
-page (or from youtubeOverrides in the config), fetched with yt-dlp. The artists
-named in the config get their Genius profile photo, scaled down with ffmpeg.
+page (or from youtubeOverrides in the config), fetched with yt-dlp. Genius has
+no Spotify links, so Spotify track ids are kept by hand in `spotify` in the
+config (Genius song id -> track id). The artists named in the config get their
+Genius profile photo, scaled down with ffmpeg.
 
 Genius credits are community edited: fix mistakes there, or drop a song with
 excludeSongIds, then rerun.
@@ -32,16 +34,17 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
     "Accept": "application/json",
 }
-# Genius custom-performance labels that count as a credit, in display priority.
+# Genius custom-performance labels that count as a credit, and the roles shown for them.
+# A BEATKILLERZ label release is mixed and mastered by the crew, so it shows as Mix and Master.
 ROLE_LABELS = {
-    "producer": "Production",
-    "Beatmaker": "Production",
-    "Arranger": "Arrangement",
-    "Mixing Engineer": "Mix",
-    "Mastering Engineer": "Master",
-    "Label": "Label",
+    "producer": ["Production"],
+    "Beatmaker": ["Production"],
+    "Arranger": ["Arrangement"],
+    "Mixing Engineer": ["Mix"],
+    "Mastering Engineer": ["Master"],
+    "Label": ["Mix", "Master"],
 }
-ROLE_ORDER = ["Production", "Arrangement", "Mix", "Master", "Label"]
+ROLE_ORDER = ["Production", "Arrangement", "Mix", "Master"]
 
 
 def fetch(url: str) -> bytes:
@@ -75,12 +78,12 @@ def roles_by_credit(song: dict, names: dict[int, str]) -> dict[str, list[str]]:
         if artist["id"] in names:
             found.setdefault(names[artist["id"]], set()).add("Production")
     for performance in song.get("custom_performances") or []:
-        label = ROLE_LABELS.get(performance["label"])
-        if not label:
+        roles = ROLE_LABELS.get(performance["label"])
+        if not roles:
             continue
         for artist in performance["artists"]:
             if artist["id"] in names:
-                found.setdefault(names[artist["id"]], set()).add(label)
+                found.setdefault(names[artist["id"]], set()).update(roles)
     return {name: [r for r in ROLE_ORDER if r in roles] for name, roles in found.items()}
 
 
@@ -179,6 +182,7 @@ def main() -> None:
                 "roles": roles,
                 "genius": song["url"],
                 "youtube": youtube_id(song, config["youtubeOverrides"]),
+                "spotify": config["spotify"].get(str(song["id"])),
                 "views": None,
                 "cover": cover_rel,
             }

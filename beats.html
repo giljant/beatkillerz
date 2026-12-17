@@ -22,6 +22,7 @@
     <div class="nav__links">
       <a href="index.html">Home</a>
       <a href="beats.html" aria-current="page">Beats</a>
+      <a href="services.html">Services</a>
       <a href="credits.html">Credits</a>
       <a href="contact.html">Contact</a>
     </div>
@@ -32,11 +33,11 @@
   </header>
 
   <main id="main">
-    <section class="section section--first" id="beats">
+    <section class="section section--first section--last" id="beats">
       <header class="section__head">
-        <p class="section__index mono">Beat store</p>
+        <p class="section__index">Beat store</p>
         <h1 class="section__title">Pick a beat</h1>
-        <p class="section__note" id="beats-note"></p>
+        <p class="section__note">The newest drops and the most played. Hit a row to play it right here; the price shows every license tier, and checkout runs on BeatStars.</p>
       </header>
 
       <div class="tools">
@@ -46,7 +47,6 @@
         </label>
 
         <div class="tools__row">
-          <div class="chips" id="producer-chips" role="group" aria-label="Producer"></div>
           <div class="chips" id="genre-chips" role="group" aria-label="Genre"></div>
           <label class="sort mono">
             <span>Sort</span>
@@ -85,32 +85,6 @@
         <button class="btn" id="reset-filters" type="button">Reset filters</button>
         <a class="btn" href="contact.html">Request a custom beat</a>
       </div>
-    </section>
-
-    <section class="section section--last" id="licenses">
-      <header class="section__head">
-        <p class="section__index mono">Licenses</p>
-        <h2 class="section__title">How buying works</h2>
-      </header>
-      <ol class="steps">
-        <li class="step">
-          <span class="step__n mono">A</span>
-          <h3>Listen here</h3>
-          <p>Previews are full length. Play them as long as you need and write to them.</p>
-        </li>
-        <li class="step">
-          <span class="step__n mono">B</span>
-          <h3>Pick a license</h3>
-          <p>Each beat lists its own tiers and limits. Hit the price to see exactly what you get before you pay.</p>
-        </li>
-        <li class="step">
-          <span class="step__n mono">C</span>
-          <h3>Check out on BeatStars</h3>
-          <p>Payment and delivery run on BeatStars: the files and the license agreement arrive right after checkout.</p>
-        </li>
-      </ol>
-      <div class="tiers" id="tier-summary"></div>
-      <p class="deals" id="deals"></p>
     </section>
   </main>
 

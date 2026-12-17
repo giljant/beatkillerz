@@ -4,15 +4,53 @@
     "instagram": "itsbeatkillerz",
     "youtube": "https://www.youtube.com/channel/UCcVJxsgbqSzFsvWVQUqIDDg"
   },
-  "services": ["Custom beat", "Exclusive rights", "Mix & master", "Something else"],
+  "services": [
+    {
+      "name": "Custom beat",
+      "text": "A beat built from scratch around your references, tempo and mood.",
+      "points": ["Start from a brief, a reference or a voice memo", "Untagged WAV and stems", "Exclusive to you"]
+    },
+    {
+      "name": "Exclusive rights",
+      "text": "Take a beat from the store off the market. Nobody can lease it after you.",
+      "points": ["Untagged WAV and stems", "Unlimited streams and sales", "Price on offer"]
+    },
+    {
+      "name": "Mix & master",
+      "text": "Your vocals sat in the beat, then the final polish and loudness for every platform.",
+      "points": ["Mix 200 €, master 100 €", "Mix and master together 250 €", "Albums and EPs on agreement"],
+      "cta": "Prices and examples",
+      "url": "services.html#mix"
+    },
+    {
+      "name": "Arrangement",
+      "text": "A demo or a loop turned into a finished record: structure, transitions, extra layers.",
+      "points": ["Co-production on your session", "Arrangement credits on released records", "Works with your own producer"]
+    },
+    {
+      "name": "Drum & loop kits",
+      "text": "Drum one-shots and melody loops for producers who want our sound in their own beats.",
+      "points": ["Drums, one-shots and loops", "WAV, ready for any DAW", "Ask what is out now"],
+      "cta": "Ask about kits"
+    }
+  ],
+  "brief": ["Custom beat", "Exclusive rights", "Mix", "Master", "Mix & master", "Album / EP", "Arrangement", "Drum & loop kits", "Something else"],
+  "mixing": {
+    "prices": [
+      { "name": "Mix", "price": "200 €", "text": "Balance, depth and energy for your recording." },
+      { "name": "Master", "price": "100 €", "text": "The final polish and loudness for every platform." },
+      { "name": "Mix & master", "price": "250 €", "text": "The whole job, from the raw recording to the finished song." }
+    ],
+    "album": "Priced on agreement, by the number of songs and what they need."
+  },
   "deals": {
     "jokxh": "Buy 2, get 1 free on all leases",
     "BEATKILLERZ": "Buy 2 get 1 free · Buy 3 get 2 free · Buy 5 get 3 free"
   },
   "crew": [
-    { "name": "Đorđe Radivojević", "city": "Niš", "lat": 43.32, "lon": 21.9, "labelAt": "right" },
-    { "name": "Herkvll", "city": "Sarajevo", "lat": 43.86, "lon": 18.41, "labelAt": "below" },
-    { "name": "jokxh", "city": "Zagreb", "lat": 45.81, "lon": 15.98, "labelAt": "left" }
+    { "name": "Đorđe Radivojević", "city": "Niš", "country": "Serbia", "lat": 43.32, "lon": 21.9, "labelAt": "right" },
+    { "name": "Herkvll", "city": "Sarajevo", "country": "Bosnia and Herzegovina", "lat": 43.86, "lon": 18.41, "labelAt": "below" },
+    { "name": "jokxh", "city": "Zagreb", "country": "Croatia", "lat": 45.81, "lon": 15.98, "labelAt": "left" }
   ],
   "placements": [
     {

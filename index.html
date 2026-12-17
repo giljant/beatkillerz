@@ -23,6 +23,7 @@
     <div class="nav__links">
       <a href="index.html" aria-current="page">Home</a>
       <a href="beats.html">Beats</a>
+      <a href="services.html">Services</a>
       <a href="credits.html">Credits</a>
       <a href="contact.html">Contact</a>
     </div>
@@ -30,7 +31,7 @@
 
   <header class="mast mast--home">
     <div class="mast__globe">
-      <canvas id="globe" role="img" aria-label="Globe on the horizon with the crew's home cities and the cities their records were released from"></canvas>
+      <canvas id="globe" role="img" aria-label="Globe on the horizon with the crew's home countries and the countries their records were released from"></canvas>
       <div class="pin-card" id="pin-card" hidden></div>
     </div>
     <h1 class="mast__logo"><img src="assets/img/logo.webp" alt="BEATKILLERZ" width="1320" height="950"></h1>
@@ -42,17 +43,12 @@
 
   <main id="main">
     <section class="section section--first" id="artists">
-      <header class="section__head section__head--row">
-        <p class="section__index mono">01 — Credits</p>
+      <header class="section__head">
+        <p class="section__index">Credits</p>
         <h2 class="section__title">Worked with</h2>
         <p class="section__note" id="artists-note"></p>
-        <div class="carousel-nav">
-          <button class="icon-btn" id="faces-prev" type="button" aria-label="Previous artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5 17 6.6 11.6 12l5.4 5.4-1.6 1.6-7-7z"/></svg></button>
-          <button class="icon-btn" id="faces-next" type="button" aria-label="Next artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5 7 6.6l5.4 5.4L7 17.4 8.6 19l7-7z"/></svg></button>
-        </div>
       </header>
-      <div class="faces faces--row" id="faces"></div>
-      <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
+      <div class="faces faces--grid" id="faces"></div>
       <div class="section__more">
         <a class="btn btn--solid btn--more" href="credits.html">More artists</a>
         <p class="mono" id="artists-more-note"></p>
@@ -61,7 +57,7 @@
 
     <section class="section" id="beats">
       <header class="section__head">
-        <p class="section__index mono">02 — Beats</p>
+        <p class="section__index">Beats</p>
         <h2 class="section__title">Most played</h2>
         <p class="section__note">Hit a row to play it right here. The price opens that beat's license tiers.</p>
       </header>
@@ -72,16 +68,27 @@
       </div>
     </section>
 
+    <section class="section" id="services-teaser">
+      <header class="section__head">
+        <p class="section__index">Services</p>
+        <h2 class="section__title">Need it built for you?</h2>
+        <p class="section__note">Beats off the shelf or made to order, and the mix and master to finish the record.</p>
+      </header>
+      <div class="services services--compact" id="services"></div>
+      <div class="section__more">
+        <a class="btn btn--solid btn--more" href="services.html">All services &amp; FAQ</a>
+      </div>
+    </section>
+
     <section class="section section--last" id="contact">
       <header class="section__head">
-        <p class="section__index mono">03 — Contact</p>
-        <h2 class="section__title">Need it built for you?</h2>
-        <p class="section__note">Custom beats, exclusives, mixing and mastering.</p>
+        <p class="section__index">Contact</p>
+        <h2 class="section__title">Get in touch</h2>
+        <p class="section__note">Email or DM, whatever is quicker for you.</p>
       </header>
       <div class="reach" id="reach"></div>
       <div class="section__more">
-        <a class="btn btn--solid btn--more" href="contact.html">More contact</a>
-        <p class="mono">Send a brief · every channel</p>
+        <a class="btn btn--solid btn--more" href="contact.html">Send a brief</a>
       </div>
     </section>
   </main>
