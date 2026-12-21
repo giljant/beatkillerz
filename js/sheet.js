@@ -11,7 +11,7 @@ const SHEET_HTML = `
 const beatLink = (beat) => new URL(`beats.html#beat=${beat.id}`, location.href).href;
 
 /** The contact page, with the brief started for exclusive rights to this beat. */
-const exclusiveLink = (beat) => briefLink("Exclusive rights", `${beat.name} (${beat.producer}), ${beat.url}`);
+const exclusiveLink = (beat) => briefLink("Exclusive rights", `${beat.name} (${CREW}), ${beat.url}`);
 
 const tierHtml = (tier, beat) => `
   <li class="tier">
@@ -69,7 +69,7 @@ export function initSheet(player, { deals }) {
       </p>
       <ul>${beat.licenses.map((tier) => tierHtml(tier, beat)).join("")}</ul>
       <div class="sheet__after">
-        ${deals[beat.producer] ? `<p><strong>${esc(deals[beat.producer])}</strong> when you check out on BeatStars.</p>` : ""}
+        ${deals[beat.producer] ? `<p><strong>${esc(deals[beat.producer])}</strong> when you check out with ${CREW} on BeatStars.</p>` : ""}
         ${beat.freeDownload ? `<p>Just writing for now? <a href="${esc(beat.url)}" target="_blank" rel="noopener">Download the free tagged version</a> on BeatStars.</p>` : ""}
         <p>Want this one off the market, or the stems? <a href="${esc(exclusiveLink(beat))}">Ask for exclusive rights</a></p>
       </div>`;
