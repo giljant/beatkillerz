@@ -6,12 +6,19 @@ const RAD = Math.PI / 180;
  * Balkans share the dome; narrow ones cannot fit both and centre on Europe.
  */
 const WIDE_YAW = 22 * RAD;
-const NARROW_YAW = -8 * RAD;
+const NARROW_YAW = -14 * RAD;
+/** How far the idle globe sways either side of its resting view. Narrow canvases sway less, or the pins leave the frame. */
+const WIDE_SWAY = 0.34;
+const NARROW_SWAY = 0.2;
 const HOME_PITCH = -12 * RAD;
 /** How far down the canvas the top of the sphere sits. Only the cap above the bottom edge is ever seen. */
 const HORIZON = 0.62;
 const ARC_POINTS = 64;
 const HIT_RADIUS = 26;
+/** Sky behind the globe: at most STAR_COUNT stars, one per STAR_AREA CSS pixels of canvas. */
+const STAR_COUNT = 560;
+const STAR_AREA = 3200;
+const STAR_FIELDS = 4;
 
 const unit = (lon, lat) => {
   const lambda = lon * RAD;
@@ -51,6 +58,28 @@ function graticule() {
 }
 
 /**
+ * Stars as [x, y, depth, phase] with x and y in 0..1 of the canvas. Seeded, so
+ * the sky is the same on every visit; most stars are far (small and faint).
+ */
+function starfield() {
+  let seed = 0x2f6e2b1;
+  const random = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 2 ** 32;
+  };
+  const stars = new Float32Array(STAR_COUNT * STAR_FIELDS);
+  for (let i = 0; i < stars.length; i += STAR_FIELDS) {
+    stars[i] = random();
+    stars[i + 1] = random();
+    stars[i + 2] = random() ** 3;
+    stars[i + 3] = random() * Math.PI * 2;
+  }
+  return stars;
+}
+
+/**
  * The home masthead's globe, drawn live on a 2D canvas as a horizon: a sphere
  * wider than the canvas whose cap rises into view. Continents are dots, crew
  * cities and placement cities are pins, and every route runs from the
@@ -72,6 +101,7 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
   const dots = new Float32Array((land.length / 2) * 3);
   for (let i = 0; i < land.length; i += 2) dots.set(unit(land[i] / 10, land[i + 1] / 10), (i / 2) * 3);
   const lines = graticule();
+  const stars = starfield();
   const marks = pins.map((pin, index) => ({ pin, at: unit(pin.lon, pin.lat), phase: index * 0.37, x: 0, y: 0, shown: false }));
   const flights = routes.map(([from, to], index) => ({
     points: arc(unit(from.lon, from.lat), unit(to.lon, to.lat)),
@@ -120,14 +150,30 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
     context.font = `500 ${10 * ratio}px "Martian Mono", monospace`;
     const textWidth = context.measureText(text).width;
     // Crew cities sit a few degrees apart, so labels stand off on a leader line.
+    // Near the canvas edge the label slides back inside, up to just short of its pin.
+    const side = mark.pin.labelAt ?? "right";
     const reach = 24 * ratio;
-    const [left, middle, edgeX, edgeY] = {
-      right: [x + reach, y, x + reach, y],
-      left: [x - reach - textWidth, y, x - reach, y],
-      above: [x - textWidth / 2, y - reach, x, y - reach + 7 * ratio],
-      below: [x - textWidth / 2, y + reach, x, y + reach - 7 * ratio],
-    }[mark.pin.labelAt ?? "right"];
+    const near = 10 * ratio;
     const pad = 4 * ratio;
+    const inset = 8 * ratio + pad;
+    const fit = (start) => Math.min(Math.max(start, inset), width - inset - textWidth);
+    let left;
+    let middle = y;
+    let edgeX;
+    let edgeY = y;
+    if (side === "right") {
+      left = Math.max(x + near, fit(x + reach));
+      edgeX = left;
+    } else if (side === "left") {
+      left = Math.min(x - near - textWidth, fit(x - reach - textWidth));
+      edgeX = left + textWidth;
+    } else {
+      const down = side === "below" ? 1 : -1;
+      left = fit(x - textWidth / 2);
+      middle = y + down * reach;
+      edgeX = Math.min(Math.max(x, left), left + textWidth);
+      edgeY = middle - down * 7 * ratio;
+    }
     context.globalAlpha = 1;
     context.lineWidth = ratio;
     context.beginPath();
@@ -154,8 +200,9 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
     cx = width / 2;
     cy = height * HORIZON + radius + (1 - intro) * 60 * ratio;
     // Chicago and the Balkans sit about 0.6 radii either side of the mid-Atlantic.
-    const home = radius * 0.6 < width * 0.46 ? WIDE_YAW : NARROW_YAW;
-    const yaw = home + turn + (still ? 0 : Math.sin(time * 0.13) * 0.34);
+    const wide = radius * 0.6 < width * 0.46;
+    const sway = still ? 0 : Math.sin(time * 0.13) * (wide ? WIDE_SWAY : NARROW_SWAY);
+    const yaw = (wide ? WIDE_YAW : NARROW_YAW) + turn + sway;
     cosY = Math.cos(yaw);
     sinY = Math.sin(yaw);
     cosP = Math.cos(pitch);
@@ -163,6 +210,30 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
 
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, width, height);
+
+    // Stars first: the haze and the sphere are painted over them. They twinkle,
+    // drift slowly (near ones faster) and brighten with the beat; the nearest are four-point sparkles.
+    const used = Math.min(STAR_COUNT, Math.round((width * height) / (ratio * ratio * STAR_AREA)));
+    const tinted = Math.floor(used / 6);
+    const drift = still ? 0 : time * 0.0012;
+    context.fillStyle = HOT;
+    for (let i = 0; i < used; i++) {
+      if (i === tinted) context.fillStyle = INK;
+      const at = i * STAR_FIELDS;
+      const depth = stars[at + 2];
+      const x = ((stars[at] + drift * (0.3 + depth)) % 1) * width;
+      const y = stars[at + 1] * height;
+      if ((x - cx) ** 2 + (y - cy) ** 2 < radius ** 2) continue;
+      const twinkle = still ? 1 : 0.7 + 0.3 * Math.sin(time * (0.7 + depth * 1.6) + stars[at + 3]);
+      const size = (1 + depth * 1.4) * ratio;
+      context.globalAlpha = Math.min(1, (0.34 + 0.6 * depth) * twinkle * (1 + energy * 0.6)) * intro;
+      context.fillRect(x - size / 2, y - size / 2, size, size);
+      if (depth < 0.7) continue;
+      const ray = size * 2.6;
+      const thin = size * 0.4;
+      context.fillRect(x - ray, y - thin / 2, ray * 2, thin);
+      context.fillRect(x - thin / 2, y - ray, thin, ray * 2);
+    }
 
     // Atmosphere: a haze hugging the limb that swells with the beat.
     const haze = context.createRadialGradient(cx, cy, radius * 0.985, cx, cy, radius * 1.12);

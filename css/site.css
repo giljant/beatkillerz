@@ -66,9 +66,9 @@
   --glow: 104, 62, 255;
   --display: "Anybody", "Arial Black", Impact, sans-serif;
   --mono: "Martian Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --pad: clamp(20px, 5vw, 64px);
+  --pad: clamp(26px, 6.5vw, 80px);
   /* Content column: every section is centred at this width. */
-  --max: 1160px;
+  --max: 1100px;
   --nav-h: 58px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: dark;
@@ -79,6 +79,8 @@
 *::after { box-sizing: border-box; }
 
 html {
+  /* 18px base: every rem-sized text follows. Section titles cap in rem, so their top size is set there. */
+  font-size: 112.5%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 12px);
   -webkit-text-size-adjust: 100%;
@@ -271,17 +273,20 @@ kbd {
 }
 
 /* A band of light crossing the chrome. The logo's own luminance is the mask,
-   so it only shows on the letters; skipped where luminance masks are missing. */
+   so it only shows on the letters; skipped where luminance masks are missing
+   and on phones and tablets, where the band read as a glitch over the small logo. */
 @supports (mask-mode: luminance) {
-  .mast--home .mast__logo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.7) 50%, transparent 58%) 130% 0 / 300% 100% no-repeat;
-    mask: url("../assets/img/logo.webp") center / 100% 100% no-repeat;
-    mask-mode: luminance;
-    mix-blend-mode: screen;
-    animation: logo-float 9s ease-in-out infinite alternate, sheen 7s 1.6s ease-in-out infinite;
+  @media (min-width: 821px) and (hover: hover) {
+    .mast--home .mast__logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.7) 50%, transparent 58%) 130% 0 / 300% 100% no-repeat;
+      mask: url("../assets/img/logo.webp") center / 100% 100% no-repeat;
+      mask-mode: luminance;
+      mix-blend-mode: screen;
+      animation: logo-float 9s ease-in-out infinite alternate, sheen 7s 1.6s ease-in-out infinite;
+    }
   }
 }
 @keyframes sheen {
@@ -390,7 +395,7 @@ kbd {
 .section__head { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 72px); }
 .section__index { color: var(--hot); font-size: 0.9375rem; font-weight: 600; }
 .section__title {
-  font: 800 italic clamp(1.875rem, 4.4vw, 3.5rem)/1.05 var(--display);
+  font: 800 italic clamp(1.875rem, 4.4vw, 3.125rem)/1.05 var(--display);
   font-stretch: 112%;
   text-transform: uppercase;
   text-wrap: balance;
@@ -481,7 +486,7 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
   grid-template-columns: 56px minmax(0, 2.4fr) minmax(0, 0.9fr) 76px 52px 52px minmax(120px, 1.5fr) auto;
   align-items: center;
   gap: 0 18px;
-  padding: 10px 12px 10px 0;
+  padding: 12px 12px 12px 0;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   transition: background 0.15s, padding 0.25s var(--ease);
@@ -577,7 +582,7 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
 
 /* ---------- Artists and credits ---------- */
 
-.faces { display: grid; gap: clamp(12px, 1.6vw, 22px); }
+.faces { display: grid; gap: clamp(14px, 1.8vw, 26px); }
 .faces--grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 
 .face {
@@ -644,7 +649,7 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
 }
 
 .records { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); margin-bottom: 44px; }
-.record { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 14px; border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s, transform 0.25s var(--ease), box-shadow 0.25s var(--ease), opacity 0.7s var(--ease); }
+.record { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; padding: 18px; border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s, transform 0.25s var(--ease), box-shadow 0.25s var(--ease), opacity 0.7s var(--ease); }
 .record:hover { border-color: var(--ink); transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--hot); }
 .record__cover { width: 112px; height: 112px; background: #1a1a19; object-fit: cover; }
 .record__views { font: 800 italic clamp(1.25rem, 1.9vw, 1.75rem)/1 var(--display); font-stretch: 125%; }
@@ -659,7 +664,7 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
   grid-template-columns: 52px minmax(0, 1.5fr) minmax(0, 1.3fr) 90px 140px;
   align-items: baseline;
   gap: 4px 20px;
-  padding: 13px 0;
+  padding: 15px 0;
   border-bottom: 1px solid var(--line);
   transition: background 0.15s;
 }
@@ -693,7 +698,7 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
 /* ---------- Services ---------- */
 
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.service { display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; padding: clamp(24px, 3vw, 36px); background: var(--bg); }
+.service { display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; padding: clamp(26px, 3.4vw, 44px); background: var(--bg); }
 .service__name { font: 800 italic 1.1875rem/1.15 var(--display); font-stretch: 112%; text-transform: uppercase; }
 .service__text { color: var(--dim); text-wrap: pretty; }
 .service__points { display: grid; align-content: start; gap: 8px; }
@@ -724,14 +729,14 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
 
 /* Mix examples: released records the crew mixed, each opening on Spotify. */
 .examples { display: grid; gap: 10px; }
-.example { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 12px 16px 12px 12px; border: 1px solid var(--line); background: var(--panel); }
+.example { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 14px 18px 14px 14px; border: 1px solid var(--line); background: var(--panel); }
 .example__cover { width: 56px; height: 56px; background: #1a1a19; object-fit: cover; }
 .example__title { font-weight: 700; }
-.example__by { color: var(--dim); font-size: 0.875rem; }
+.example__by { color: var(--dim); font-size: 0.875rem; overflow-wrap: anywhere; }
 
 /* Mix and master prices, per song, plus the album / EP row. */
 .prices__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-.price { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: 12px; padding: clamp(22px, 2.6vw, 32px); border: 1px solid var(--line); border-top: 2px solid var(--hot); background: var(--panel); }
+.price { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: 12px; padding: clamp(24px, 3vw, 40px); border: 1px solid var(--line); border-top: 2px solid var(--hot); background: var(--panel); }
 .price__name { font: 800 italic 1.125rem/1.1 var(--display); font-stretch: 112%; text-transform: uppercase; }
 .price__amount { font: 800 italic clamp(2rem, 3.4vw, 2.75rem)/1 var(--display); font-stretch: 112%; color: var(--hot); white-space: nowrap; }
 .price__text { color: var(--dim); text-wrap: pretty; }
@@ -743,7 +748,7 @@ input[type="range"]:hover::-moz-range-thumb { background: var(--hot); }
 /* ---------- Contact ---------- */
 
 .reach { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.reach__item { display: grid; align-content: start; gap: 10px; padding: clamp(18px, 2.2vw, 26px); background: var(--bg); text-decoration: none; transition: background 0.2s; }
+.reach__item { display: grid; align-content: start; gap: 10px; padding: clamp(22px, 2.6vw, 32px); background: var(--bg); text-decoration: none; transition: background 0.2s; }
 a.reach__item:hover { background: var(--panel); }
 a.reach__item:hover .reach__value { color: var(--hot); }
 .reach__label { color: var(--dim); }
@@ -752,7 +757,7 @@ a.reach__item:hover .reach__value { color: var(--hot); }
 
 /* Contact page: channels on the left, the brief on the right. */
 .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
-.panel { padding: clamp(22px, 2.6vw, 32px); border: 1px solid var(--line); background: var(--panel); }
+.panel { padding: clamp(24px, 3vw, 40px); border: 1px solid var(--line); background: var(--panel); }
 .contact__list { display: grid; gap: 20px; }
 .contact__list dt { color: var(--dim); font-size: 0.875rem; }
 .contact__list a { color: var(--hot); text-underline-offset: 4px; overflow-wrap: anywhere; }
@@ -798,7 +803,8 @@ a.reach__item:hover .reach__value { color: var(--hot); }
   padding: 56px max(var(--pad), (100% - var(--max)) / 2) 64px;
   border-top: 1px solid var(--line);
 }
-.foot__logo { width: 220px; height: auto; aspect-ratio: 1320 / 400; object-fit: cover; object-position: 50% 31%; mix-blend-mode: screen; }
+/* The lettering starts 16% into the image; pull it left so it lines up with the text below. */
+.foot__logo { width: 220px; height: auto; margin-left: -36px; aspect-ratio: 1320 / 400; object-fit: cover; object-position: 50% 31%; mix-blend-mode: screen; }
 .foot__tag {
   font: 800 italic clamp(1.5rem, 3.6vw, 2.75rem)/1 var(--display);
   font-stretch: 125%;
@@ -887,7 +893,9 @@ a.reach__item:hover .reach__value { color: var(--hot); }
   .mast--home { min-height: 480px; max-height: 760px; }
   .mast__foot span:last-child { display: none; }
   .beat::after { display: block; }
-  .beat { grid-template-columns: 56px minmax(0, 1fr) 64px auto; gap: 0 12px; }
+  /* No right inset on phones: the price button ends on the content edge, like everything else. */
+  .beat { grid-template-columns: 56px minmax(0, 1fr) 64px auto; gap: 0 12px; padding-right: 0; }
+  .beat.is-current { padding-right: 12px; }
   .beat__producer,
   .beat__key,
   .beat__wave { display: none; }
@@ -907,6 +915,9 @@ a.reach__item:hover .reach__value { color: var(--hot); }
 }
 
 @media (max-width: 520px) {
+  /* Five links at desktop width are wider than the padded bar and spill past the content edge. */
+  .nav__links { gap: 6px; }
+  .nav__links a { font-size: 0.75rem; font-stretch: 96%; letter-spacing: 0.02em; }
   .tempo { grid-template-columns: 1fr; }
   .tempo__pad { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
   .beat__bpm small { display: none; }
@@ -914,6 +925,10 @@ a.reach__item:hover .reach__value { color: var(--hot); }
   .beat__play { width: 48px; height: 48px; }
   .record { grid-template-columns: 84px minmax(0, 1fr); }
   .record__cover { width: 84px; height: 84px; }
+  /* Room for the artist line beside the Spotify button. */
+  .example { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; }
+  .example__cover { width: 44px; height: 44px; }
+  .example .btn { min-height: 42px; padding: 0 12px; font-size: 0.6875rem; }
   .empty { grid-template-columns: 1fr; }
 }
 
