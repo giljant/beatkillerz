@@ -1,4 +1,4 @@
-import { clock, esc, lowestPrice, money } from "./util.js";
+import { CREW, clock, esc, lowestPrice, money } from "./util.js";
 
 const STATE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14-8z"/></svg>';
 
@@ -23,7 +23,7 @@ function rowHtml(beat, bpmMatches) {
       <p class="beat__name">${esc(beat.name)}</p>
       <p class="beat__style mono">${esc(beat.style || beat.genres.join(" · "))}</p>
     </div>
-    <p class="beat__producer mono">${esc(beat.producer)}</p>
+    <p class="beat__producer mono">${CREW}</p>
     <p class="beat__bpm mono${bpmMatches ? " is-match" : ""}">${beat.bpm ?? "—"}<small>BPM</small></p>
     <p class="beat__key mono">${esc(beat.key ?? "—")}</p>
     <p class="beat__len mono">${clock(beat.duration)}</p>

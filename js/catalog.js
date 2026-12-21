@@ -1,4 +1,4 @@
-import { $, esc, isTyping, lowestPrice } from "./util.js";
+import { $, CREW, esc, isTyping, lowestPrice } from "./util.js";
 
 const TEMPO_TOLERANCE = 5;
 const TAP_RESET_MS = 2000;
@@ -21,7 +21,7 @@ export function initCatalog(beats, rows) {
   const haystacks = new Map(
     beats.map((beat) => [
       beat,
-      [beat.name, beat.style, beat.producer, beat.key, beat.bpm, ...beat.genres, ...beat.tags].join(" ").toLowerCase(),
+      [beat.name, beat.style, CREW, beat.producer, beat.key, beat.bpm, ...beat.genres, ...beat.tags].join(" ").toLowerCase(),
     ]),
   );
 

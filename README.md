@@ -12,7 +12,7 @@ Site of the BEATKILLERZ producer collective: who the crew worked with, a beat st
 | Credits | `credits.html` | Every artist with a photo (a click opens their biggest record), the biggest records, the full credit list with Spotify and YouTube links |
 | Contact | `contact.html` | Two panels: every channel on the left, the brief on the right (name, email, a service from a dropdown, message, one button) |
 
-The site presents the crew as one collective: only a beat names its producer (row, license sheet, deal at checkout). Credits show what the crew did on a record, not which member.
+The site presents the crew as one collective: in the store every beat is listed as BEATKILLERZ (`CREW` in `js/util.js`: row, license sheet, lock-screen player). `producer` in `data/beats.json` picks the bundle deal of the BeatStars store the beat checks out in, goes into the exclusive-rights brief and still matches in search. Credits show what the crew did on a record, not which member.
 
 The header, nav and footer markup is repeated in the five HTML files; a change to one goes into all five. Each page has its own script in `js/pages/`.
 

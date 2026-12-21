@@ -11,6 +11,9 @@ const NARROW_YAW = -14 * RAD;
 const WIDE_SWAY = 0.34;
 const NARROW_SWAY = 0.2;
 const HOME_PITCH = -12 * RAD;
+/** Dragging tips the globe as far as either pole in the middle of the visible cap, so every country can be reached. */
+const MIN_PITCH = -150 * RAD;
+const MAX_PITCH = 30 * RAD;
 /** How far down the canvas the top of the sphere sits. Only the cap above the bottom edge is ever seen. */
 const HORIZON = 0.62;
 const ARC_POINTS = 64;
@@ -420,7 +423,7 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
     travelled += Math.abs(dx) + Math.abs(dy);
     turn += dx * 0.0052;
     spin = dx * 0.0026;
-    pitch = Math.min(1.1, Math.max(-0.35, pitch + dy * 0.004));
+    pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, pitch + dy * 0.004));
     kick();
   });
   const release = (event) => {

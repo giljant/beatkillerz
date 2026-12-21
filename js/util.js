@@ -22,6 +22,12 @@ export const money = (amount) => `$${Number.isInteger(amount) ? amount : amount.
 
 export const lowestPrice = (beat) => Math.min(...beat.licenses.map((tier) => tier.price));
 
+/**
+ * The name every beat is sold under. `beat.producer` stays in the data only to say
+ * whose BeatStars store the beat checks out in: the bundle deals differ per store.
+ */
+export const CREW = "BEATKILLERZ";
+
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 export const isTyping = (target) =>

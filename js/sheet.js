@@ -1,4 +1,4 @@
-import { $, clock, esc, money, toast } from "./util.js";
+import { $, CREW, clock, esc, money, toast } from "./util.js";
 import { briefLink } from "./services.js";
 
 const SHEET_HTML = `
@@ -53,7 +53,7 @@ export function initSheet(player, { deals }) {
 
   return function open(selected) {
     beat = selected;
-    const facts = [beat.producer, beat.bpm && `${beat.bpm} BPM`, beat.key, clock(beat.duration), ...beat.genres];
+    const facts = [CREW, beat.bpm && `${beat.bpm} BPM`, beat.key, clock(beat.duration), ...beat.genres];
     body.innerHTML = `
       <header class="sheet__head">
         ${beat.art ? `<img class="sheet__art" src="${esc(beat.art)}" alt="">` : `<div class="sheet__art"></div>`}
@@ -69,7 +69,7 @@ export function initSheet(player, { deals }) {
       </p>
       <ul>${beat.licenses.map((tier) => tierHtml(tier, beat)).join("")}</ul>
       <div class="sheet__after">
-        ${deals[beat.producer] ? `<p><strong>${esc(deals[beat.producer])}</strong> when you check out with ${esc(beat.producer)} on BeatStars.</p>` : ""}
+        ${deals[beat.producer] ? `<p><strong>${esc(deals[beat.producer])}</strong> when you check out on BeatStars.</p>` : ""}
         ${beat.freeDownload ? `<p>Just writing for now? <a href="${esc(beat.url)}" target="_blank" rel="noopener">Download the free tagged version</a> on BeatStars.</p>` : ""}
         <p>Want this one off the market, or the stems? <a href="${esc(exclusiveLink(beat))}">Ask for exclusive rights</a></p>
       </div>`;

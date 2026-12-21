@@ -1,4 +1,4 @@
-import { $, isTyping } from "./util.js";
+import { $, CREW, isTyping } from "./util.js";
 import { Player } from "./player.js";
 import { initSheet } from "./sheet.js";
 
@@ -26,7 +26,7 @@ export function initPlayback(site) {
       const beat = player.current;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: beat.name,
-        artist: `${beat.producer} (BEATKILLERZ)`,
+        artist: CREW,
         artwork: beat.art ? [{ src: beat.art, sizes: "400x400", type: "image/webp" }] : [],
       });
     });
