@@ -70,6 +70,7 @@ initGlobe($("#globe"), {
   routes,
   level: () => player.level(),
   onPin: showPin,
+  footprint: () => $("#artists .section__head").offsetWidth,
 });
 
 // ---------- Worked with ----------

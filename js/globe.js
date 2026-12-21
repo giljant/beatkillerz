@@ -85,12 +85,13 @@ function starfield() {
  * cities and placement cities are pins, and every route runs from the
  * producer's city to where the record came out.
  *
- * pins:   [{ lon, lat, label, kind: "crew" | "placement", labelAt }]
- * routes: [[fromPin, toPin]]
- * level:  () => 0..1, loudness of the beat that is playing
- * onPin:  (pin | null, x, y) => void, in CSS pixels relative to the canvas
+ * pins:      [{ lon, lat, label, kind: "crew" | "placement", labelAt }]
+ * routes:    [[fromPin, toPin]]
+ * level:     () => 0..1, loudness of the beat that is playing
+ * onPin:     (pin | null, x, y) => void, in CSS pixels relative to the canvas
+ * footprint: () => CSS pixels, how wide the sphere is where it meets the bottom edge
  */
-export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
+export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint }) {
   const context = canvas.getContext("2d");
   const css = getComputedStyle(document.documentElement);
   const INK = css.getPropertyValue("--ink").trim();
@@ -114,6 +115,7 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
   let ratio = 1;
   let width = 0;
   let height = 0;
+  let span = 0; // footprint in canvas pixels
   let turn = 0; // yaw added by dragging
   let pitch = HOME_PITCH;
   let spin = 0;
@@ -188,6 +190,7 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
   }
 
   function draw(now) {
+    if (!height) return; // not laid out yet: the radius below divides by the canvas height
     const still = reducedMotion.matches;
     const time = now / 1000;
     const intro = still ? 1 : 1 - (1 - Math.min(1, (now - born) / 1600)) ** 3;
@@ -196,7 +199,10 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
       spin *= 0.94;
     }
     energy += (level() - energy) * 0.3;
-    radius = Math.max(width * 0.42, height * 0.7);
+    // The sphere leaves the bottom edge exactly as wide as the content column that starts under it.
+    // Tall, narrow canvases would get a small ball that way, so they keep a horizon wider than the frame.
+    const drop = height * (1 - HORIZON);
+    radius = Math.max(height * 0.7, ((span / 2) ** 2 + drop ** 2) / (2 * drop));
     cx = width / 2;
     cy = height * HORIZON + radius + (1 - intro) * 60 * ratio;
     // Chicago and the Balkans sit about 0.6 radii either side of the mid-Atlantic.
@@ -435,6 +441,7 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin }) {
     ratio = Math.min(2, devicePixelRatio);
     width = canvas.width = Math.round(canvas.clientWidth * ratio);
     height = canvas.height = Math.round(canvas.clientHeight * ratio);
+    span = footprint() * ratio;
     kick();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
