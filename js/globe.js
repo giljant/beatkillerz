@@ -11,9 +11,6 @@ const NARROW_YAW = -14 * RAD;
 const WIDE_SWAY = 0.34;
 const NARROW_SWAY = 0.2;
 const HOME_PITCH = -12 * RAD;
-/** Dragging tips the globe as far as either pole in the middle of the visible cap, so every country can be reached. */
-const MIN_PITCH = -150 * RAD;
-const MAX_PITCH = 30 * RAD;
 /** How far down the canvas the top of the sphere sits. Only the cap above the bottom edge is ever seen. */
 const HORIZON = 0.62;
 const ARC_POINTS = 64;
@@ -119,9 +116,11 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
   let width = 0;
   let height = 0;
   let span = 0; // footprint in canvas pixels
-  let turn = 0; // yaw added by dragging
-  let pitch = HOME_PITCH;
-  let spin = 0;
+  // What dragging has done to the resting view, as a rotation matrix (row-major). A matrix and not
+  // two angles: the surface then follows the pointer in every direction, over the poles and around.
+  const grip = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  let spinH = 0; // rotation still coasting after a release, per frame
+  let spinV = 0;
   let energy = 0;
   let dragging = false;
   let travelled = 0;
@@ -131,23 +130,34 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
   let frame = 0;
   const born = performance.now();
 
-  // Per-frame rotation terms and screen mapping, shared by everything that projects.
-  let cosY = 1;
-  let sinY = 0;
-  let cosP = 1;
-  let sinP = 0;
+  // Per-frame view matrix and screen mapping, shared by everything that projects.
+  const view = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   let cx = 0;
   let cy = 0;
   let radius = 0;
   const out = [0, 0, 0];
 
   function project(x, y, z) {
-    const x1 = x * cosY + z * sinY;
-    const z1 = z * cosY - x * sinY;
-    out[0] = cx + radius * x1;
-    out[1] = cy - radius * (y * cosP - z1 * sinP);
-    out[2] = y * sinP + z1 * cosP;
+    out[0] = cx + radius * (view[0] * x + view[1] * y + view[2] * z);
+    out[1] = cy - radius * (view[3] * x + view[4] * y + view[5] * z);
+    out[2] = view[6] * x + view[7] * y + view[8] * z;
     return out;
+  }
+
+  /** Turn the dragged globe `h` radians about the screen's vertical axis, then `v` about its horizontal one. */
+  function roll(h, v) {
+    const cosH = Math.cos(h);
+    const sinH = Math.sin(h);
+    const cosV = Math.cos(v);
+    const sinV = Math.sin(v);
+    for (let column = 0; column < 3; column++) {
+      const x = grip[column];
+      const y = grip[3 + column];
+      const z = grip[6 + column] * cosH - x * sinH;
+      grip[column] = x * cosH + grip[6 + column] * sinH;
+      grip[3 + column] = y * cosV - z * sinV;
+      grip[6 + column] = y * sinV + z * cosV;
+    }
   }
 
   function label(mark, x, y) {
@@ -197,9 +207,10 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
     const still = reducedMotion.matches;
     const time = now / 1000;
     const intro = still ? 1 : 1 - (1 - Math.min(1, (now - born) / 1600)) ** 3;
-    if (!dragging) {
-      turn += spin;
-      spin *= 0.94;
+    if (!dragging && (spinH || spinV)) {
+      roll(spinH, spinV);
+      spinH *= 0.94;
+      spinV *= 0.94;
     }
     energy += (level() - energy) * 0.3;
     // The sphere leaves the bottom edge exactly as wide as the content column that starts under it.
@@ -211,11 +222,18 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
     // Chicago and the Balkans sit about 0.6 radii either side of the mid-Atlantic.
     const wide = radius * 0.6 < width * 0.46;
     const sway = still ? 0 : Math.sin(time * 0.13) * (wide ? WIDE_SWAY : NARROW_SWAY);
-    const yaw = (wide ? WIDE_YAW : NARROW_YAW) + turn + sway;
-    cosY = Math.cos(yaw);
-    sinY = Math.sin(yaw);
-    cosP = Math.cos(pitch);
-    sinP = Math.sin(pitch);
+    // Resting view: the globe turned about its own axis (home plus the idle sway), then tipped towards the viewer.
+    const yaw = (wide ? WIDE_YAW : NARROW_YAW) + sway;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cosP = Math.cos(HOME_PITCH);
+    const sinP = Math.sin(HOME_PITCH);
+    const rest = [cosY, 0, sinY, sinY * sinP, cosP, -cosY * sinP, -sinY * cosP, sinP, cosY * cosP];
+    for (let row = 0; row < 9; row += 3) {
+      for (let column = 0; column < 3; column++) {
+        view[row + column] = grip[row] * rest[column] + grip[row + 1] * rest[3 + column] + grip[row + 2] * rest[6 + column];
+      }
+    }
 
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, width, height);
@@ -407,7 +425,7 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
   canvas.addEventListener("pointerdown", (event) => {
     dragging = true;
     travelled = 0;
-    spin = 0;
+    spinH = spinV = 0;
     last = { x: event.clientX, y: event.clientY };
     canvas.setPointerCapture(event.pointerId);
     canvas.classList.add("is-dragging");
@@ -421,15 +439,17 @@ export function initGlobe(canvas, { land, pins, routes, level, onPin, footprint 
     const dy = event.clientY - last.y;
     last = { x: event.clientX, y: event.clientY };
     travelled += Math.abs(dx) + Math.abs(dy);
-    turn += dx * 0.0052;
-    spin = dx * 0.0026;
-    pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, pitch + dy * 0.004));
+    roll(dx * 0.0052, dy * 0.0052);
+    spinH = dx * 0.0026;
+    spinV = dy * 0.0026;
     kick();
   });
   const release = (event) => {
     if (!dragging) return;
     dragging = false;
     canvas.classList.remove("is-dragging");
+    // The browser took the gesture over to scroll the page: that swipe must not fling the globe.
+    if (event.type === "pointercancel") spinH = spinV = 0;
     // A press that barely moved is a tap: select the pin under it, or clear.
     if (event.type === "pointerup" && travelled < 6) setActive(nearest(event));
     kick();
